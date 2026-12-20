@@ -1,0 +1,59 @@
+%%%%%%%%%%%%%%%%%%%%%%%% seminar.tex %%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% Korenska datoteka za samostojen prevod poglavja Skupina10.
+% Preambula je povzeta po predloga-bio/editor.tex.
+% Prevajanje: latexmk seminar   (nastavitve v latexmkrc)
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[graybox, envcountchap]{svmult}
+
+\usepackage{mathptmx}
+\usepackage{helvet}
+\usepackage{courier}
+
+\usepackage{makeidx}
+\usepackage{graphicx}
+\graphicspath{{./},{Figures/}}
+\usepackage{multicol}
+\usepackage[bottom]{footmisc}
+
+\usepackage{epstopdf}
+
+\usepackage{import}
+
+\newif\ifslo
+\slotrue
+%\slofalse
+
+\ifslo
+\usepackage[utf8]{inputenc}
+\usepackage[slovene]{babel}
+\newcommand{\fig}{Slika~}
+\newcommand{\figs}{Slike~}
+\newcommand{\eq}{Enačba~}
+\newcommand{\eqs}{Enačbe~}
+\newcommand{\tab}{Tabela~}
+\newcommand{\tabs}{Tabele~}
+\newcommand{\sect}{Poglavje~}
+\newcommand{\sects}{Poglavja~}
+\newcommand{\eng}[1]{(angl.~\emph{#1})}
+\else
+\newcommand{\fig}{Fig.~}
+\newcommand{\figs}{Figs.~}
+\newcommand{\eq}{Equation~}
+\newcommand{\eqs}{Equations~}
+\newcommand{\tab}{Table~}
+\newcommand{\tabs}{Tables~}
+\newcommand{\sect}{Section~}
+\newcommand{\sects}{Sections~}
+\fi
+
+\begin{document}
+
+\import{Skupina10/}{main}
+
+\backmatter
+\bibliographystyle{ieeetr}
+\bibliography{references}
+
+\end{document}
