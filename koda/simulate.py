@@ -1,31 +1,44 @@
 import tellurium as te
-from prevajalnik import expression_to_antimony, get_nor_gate_list, to_antimony, razcleni, zetoni
+from prevajalnik import expression_to_antimony, izracunaj
 import itertools
 
-VHOD_HIGH = 100
-VHOD_LOW = 0
-PRAG = 10
-T_SIM = 100        # čas simulacije
+ALPHA   = 50.0    # nM/h   (razpon 10^-1 – 50)
+ALPHA0  = 0.1     # nM/h
+KD      = 10.0    # nM     (razpon 10^-2 – 250)
+N       = 3.0     # –      (razpon 1 – 5)
+DELTA   = 1.0     # 1/h    (razpon 10^-3 – 50)
 
-def preveri(ant, vhodi, izhod, funkcija):
-    """funkcija: npr. lambda a, b: a ^ b"""
-    r = te.loada(ant)
+VHOD_HIGH = 100.0 # nM     (10x nad Kd)
+VHOD_LOW  = 0.0   # nM
+PRAG      = ALPHA / (2 * DELTA)   # = 25.0 nM
+T_SIM     = 200.0 # h — dovolj za ustalitev pri delta = 1
+
+
+def preveri(izraz, n=N, Kd=KD, alpha=ALPHA, alpha0=ALPHA0, delta=DELTA):
+    """Prevede logični izraz v vezje iz NOR vrat, ga simulira pri vseh
+    kombinacijah vhodov in primerja z vrednostjo, izračunano iz drevesa izraza."""
+
+    koda, izhod, vhodi, drevo = expression_to_antimony(izraz, n=n, Kd=Kd, alpha=alpha, alpha0=alpha0, delta=delta, ime='vezje')
+
+    r = te.loada(koda)
     vrstice = []
     for kombinacija in itertools.product([0, 1], repeat=len(vhodi)):
+        biti = dict(zip(vhodi, kombinacija))        # npr. {'a': 1, 'b': 0, 'c': 0}
         r.resetToOrigin()
-        for ime, bit in zip(vhodi, kombinacija):
-            r.setValue(ime, VHOD_HIGH if bit else VHOD_LOW)
-        r.simulate(0, T_SIM, 1000)
-        y = r.getValue(izhod)
-        dobljeno = 1 if y > PRAG else 0
+        for ime, bit in biti.items():
+            r.setValue(ime, VHOD_HIGH if bit else VHOD_LOW)     # nastavimo vrednosti vhodnihi spr. glede na kombinacijo
+        r.simulate(0, T_SIM, 1000)                              # izvedemo simulacijo
+        y = r.getValue(izhod)                                   # preberemo vrednost izhodne spremenljivke
+        dobljeno = 1 if y > PRAG else 0                         # preverimo, ali je dobljena vrednost logična 1 ali 0 glede na prag
         vrstice.append({
             'vhodi': kombinacija,
             'izhod_nM': y,
             'dobljeno': dobljeno,
-            'pricakovano': int(funkcija(*kombinacija)),
+            'pricakovano': izracunaj(drevo, biti),
         })
 
-    # izpiši rezultate v obliki tabele
+    # izpiši rezultate v obliki tabele -------------------------------------------------------------
+    print(f"Rezultati simulacije za izraz: {izraz}   (izhod vezja: {izhod})")
     print(f"{' '.join(vhodi):<12} {'dobljeno':>9} {'pričakovano':>12} {'izhod [nM]':>11}")
     for v in vrstice:
         bits = ' '.join(str(b) for b in v['vhodi'])
@@ -36,21 +49,10 @@ def preveri(ant, vhodi, izhod, funkcija):
 
     return vrstice
 
-# Antimony model je navaden niz v Pythonu (trojni narekovaji).
-strg  = "a | b | c"
-koda, output, vhodi = expression_to_antimony(strg, n=3, Kd=10, alpha=50, alpha0=0.1, delta=1, ime='vezje')
-out = preveri(koda, vhodi, output, lambda a, b, c: a or b or c)
-
-exit(0)
-
-r = te.loada(koda)
-r.resetToOrigin()
-r.a = 1000                    # nastavimo vrednost spremenljivke a
-r.b = 0                    # nastavimo vrednost spremenljivke b
-r.c = 0                    # nastavimo vrednost spremenljivke c
-rez = r.simulate(0, 200, 1000)
-print(rez.colnames)  # enkrat poglej, kako se imenujejo stolpci
-print(f"a = {r.a}  ->  b = {r.b}  ->  c = {r.c}  ->    {output} = {r.getValue(output):.3f}")
+if __name__ == "__main__":
+    for izraz in ["a | b | c", "a & !b | c", "!(a & b)", "a & b"]:
+        preveri(izraz)
+        print()
 
 
 

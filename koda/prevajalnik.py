@@ -159,17 +159,18 @@ def get_nor_gate_list(drevo):
     return final_output, gate_list
 
 def find_inputs(gate_list):
-    inputs_vars = []
+    gate_outputs = {g for g, _ in gate_list}    # imena izhodov vrat (g1, g2, ...)
+    inputs_vars = set()
 
     log.debug("Seznam vrat: %s", gate_list)
 
     for outputs, inputs in gate_list:
         log.debug("Vrata %s: vhodi %s", outputs, inputs)
         for i in inputs:
-            if not i.startswith("g"):  # if it doesn't start with g, it's an input variable
-                inputs_vars.append(i)
-    
-    return sorted(inputs_vars)      # return sorted list of input variables, so it's the same order every time
+            if i not in gate_outputs:   # kar ni izhod kakih vrat, je vhod vezja
+                inputs_vars.add(i)
+
+    return sorted(inputs_vars)      # urejen seznam brez podvojenih, da je vrstni red vedno enak
 
 def to_antimony(nor_gate_list, n=3, Kd=10, alpha=50, alpha0=0.1, delta=1, ime='vezje'):
     '''Vrne niz v jeziku Antimony, ki opisuje vezje, sestavljeno iz NOR vrat. 
@@ -193,8 +194,9 @@ def to_antimony(nor_gate_list, n=3, Kd=10, alpha=50, alpha0=0.1, delta=1, ime='v
     return koda, vhodi
 
 def expression_to_antimony(expr, n=3, Kd=10, alpha=50, alpha0=0.1, delta=1, ime='vezje'):
-    '''Sprejme logični izraz in vrne model v jeziku Antimony
-    ter izhodno spremenljivko logičnega izraza in seznam vhodnih spremenljivk vezja.
+    '''Sprejme logični izraz in vrne model v jeziku Antimony,
+    izhodno spremenljivko vezja, seznam vhodnih spremenljivk in drevo izraza.
+    Drevo rabimo za izračun pričakovane pravilnostne tabele (izracunaj()).
 
     Argumenti:
         - expr: logični izraz kot niz, npr. "a & !b | c"
@@ -210,20 +212,49 @@ def expression_to_antimony(expr, n=3, Kd=10, alpha=50, alpha0=0.1, delta=1, ime=
     tree = razcleni(tokens)
     output, nor_gate_list = get_nor_gate_list(tree)
     koda, vhodi = to_antimony(nor_gate_list, n=n, Kd=Kd, alpha=alpha, alpha0=alpha0, delta=delta, ime=ime)
-    return koda, output, vhodi
+    return koda, output, vhodi, tree
 
+
+def izracunaj(drevo, vrednosti):
+    '''Vrne logično vrednost (0 ali 1) izraza, ki ga opisuje drevo.
+
+    Argumenta:
+        - drevo: drevo izraza, kot ga vrne razcleni()
+        - vrednosti: slovar {ime_vhoda: 0/1}, npr. {'a': 1, 'b': 0}
+    '''
+    tip = drevo[0]
+
+    if tip == "spr":
+        ime = drevo[1]
+        if ime not in vrednosti:
+            raise ValueError(f"Neznana vhodna spremenljivka: {ime}")
+        return vrednosti[ime]
+
+    elif tip == "not":
+        return 1 - izracunaj(drevo[1], vrednosti)
+
+    elif tip == "and":
+        return izracunaj(drevo[1], vrednosti) * izracunaj(drevo[2], vrednosti)
+
+    elif tip == "or":
+        return max(izracunaj(drevo[1], vrednosti), izracunaj(drevo[2], vrednosti))
+
+    else:
+        raise ValueError(f"Neznan tip vozlišča v drevesu: {tip}")
 
 # Hiter ročni preizkus: izpiši žetone in drevo za en niz.
 if __name__ == "__main__":
     # Stikalo za izpise: DEBUG = vse, INFO = glavni koraki, WARNING = tiho.
     logging.basicConfig(level=logging.DEBUG, format="%(levelname)s [%(name)s] %(message)s")
 
-    strg  = "a | b | c"
-    log.info("Žetoni: %s", zetoni(strg))
-    log.info("Drevo: %s", razcleni(zetoni(strg)))
-    output, nor_gate_list = get_nor_gate_list(razcleni(zetoni(strg)))
-    log.info("Izhod vezja: %s", output)
-    log.info("Seznam vrat: %s", nor_gate_list)
-    koda, vhodneSpr = to_antimony(nor_gate_list, ime="vezje")
-    log.info("Antimony model:\n%s", koda)
-    log.info("Antimony vhodne spremenljivke:%s", vhodneSpr)
+    # strg  = "a | b | c"
+    # log.info("Žetoni: %s", zetoni(strg))
+    # log.info("Drevo: %s", razcleni(zetoni(strg)))
+    # output, nor_gate_list = get_nor_gate_list(razcleni(zetoni(strg)))
+    # log.info("Izhod vezja: %s", output)
+    # log.info("Seznam vrat: %s", nor_gate_list)
+    # koda, vhodneSpr = to_antimony(nor_gate_list, ime="vezje")
+    # log.info("Antimony model:\n%s", koda)
+    # log.info("Antimony vhodne spremenljivke:%s", vhodneSpr)
+
+    print(izracunaj(razcleni(zetoni("a & !b | c")), {'a': 1, 'b': 0, 'c': 0}))
