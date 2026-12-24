@@ -1,0 +1,19 @@
+{
+  "ALPHA_nM_na_h": 50.0,
+  "ALPHA0_nM_na_h": 0.1,
+  "KD_nM": 10.0,
+  "N": 3.0,
+  "DELTA_na_h": 1.0,
+  "VHOD_HIGH_nM": 100.0,
+  "VHOD_LOW_nM": 0.0,
+  "PRAG_nM": 25.0,
+  "T_SIM_h": 20.0,
+  "TOL_USTALITVE": 0.05,
+  "verzije": {
+    "python": "3.12.15",
+    "tellurium": "2.2.13.1",
+    "roadrunner": "2.12.0",
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2"
+  }
+}
