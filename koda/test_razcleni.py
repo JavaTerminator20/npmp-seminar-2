@@ -21,7 +21,7 @@ neuspeh: razčlenjevalnik napake ni opazil sam, ampak se je sesul.
 import signal
 import sys
 
-from program import zetoni, razcleni
+from prevajalnik import zetoni, razcleni
 
 NAPAKA = ValueError        # če preideš na SyntaxError, spremeni tukaj
 ZADNJA_OBVEZNA = 6
