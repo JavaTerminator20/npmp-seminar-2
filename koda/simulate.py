@@ -69,7 +69,7 @@ def sumna_rezerva(vrstice):
 
 
 if __name__ == "__main__":
-    for izraz in ["a | b | c", "a & !b | c", "!(a & b)", "a & b"]:
+    for izraz in ["a | b | c", "a & !b | c", "!(a & b)", "a & b", "(a & !b) | (!a & b)"]:
         preveri(izraz)
         print()
 

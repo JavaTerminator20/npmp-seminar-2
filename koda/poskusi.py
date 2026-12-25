@@ -15,6 +15,7 @@ Vsak poskus je ena funkcija poskus_N() in ustvari datoteke s predpono pN_:
 Kje v poročilu:
     poskus 1  Tabeli 1 in 2        poskus 3  Slika 2, Tabela 3
     poskus 2  Slika 1              poskus 4  Slika 3
+    poskus 5  graf vezja XOR (Metodologija; številko slike določi vrstni red v besedilu)
 
 Nov poskus dodaš tako, da napišeš funkcijo poskus_N() in jo vpišeš v slovar POSKUSI
 na koncu datoteke. Simulacije so deterministične, zato zgodovine zagonov ne hranimo.
@@ -63,6 +64,7 @@ VEZJA = {
     "tri_vhodi": [("y", "a | (b & !c)")],
 }
 XOR = VEZJA["XOR"][0][1]
+TEST_VEZJE = "a | b | c | d"
 VHODNI_STOLPCI = ["a", "b", "c"]           # stolpci vhodov v CSV (neuporabljen vhod ostane prazen)
 
 # --- nastavitve posameznih poskusov
@@ -74,7 +76,7 @@ N_FINO = [1 + 0.25 * i for i in range(17)]     # gostejša mreža n za sliko 2b:
 GLOBINE = range(1, 11)                     # dolžine verige NOT v poskusu 4
 N_VERIGA = [1, 2, 3]                       # n, ki jih narišemo na sliki 3a (v CSV so vsi iz N_TABELA)
 X_OBNOVA = np.arange(0, 40.01, 0.25)       # nM; vhodi v verigo 10 vrat (slika 3b)
-K_OBNOVA = [2, 4, 6, 10]                   # po koliko stopnjah narišemo izhod (slika 3b)
+K_OBNOVA = [2, 4, 6]                       # po koliko stopnjah narišemo izhod (slika 3b)
 
 # --- slog slik: ena modra rampa za urejene količine (n, k, stopnja vrat), modra in oranžna za dve seriji;
 # barve se ločijo tudi pri barvni slepoti, besedilo pa ni nikoli v barvi serije
@@ -170,6 +172,35 @@ def analiziraj(izraz):
             "globine": globine, "vrat": len(netlista), "globina": globine.get(izhod, 0)}
 
 
+def narisi_vezje(izraz):
+    """Graf vezja: stolpec = globina gena, puščica z ravnim koncem = represija (vhod utiša gen)."""
+    v = analiziraj(izraz)
+    nivo = {x: 0 for x in v["vhodi"]} | v["globine"]       # vhodi vezja so v stolpcu 0
+    stolpci = {}                                           # globina -> imena genov v tem stolpcu
+    for ime, n in nivo.items():
+        stolpci.setdefault(n, []).append(ime)
+    xy = {}
+    for n, imena in stolpci.items():
+        for i, ime in enumerate(imena):
+            xy[ime] = (n, (len(imena) - 1) / 2 - i)        # stolpec je navpično na sredini
+
+    vrstic = max(len(s) for s in stolpci.values())
+    fig, os_ = plt.subplots(figsize=(SIRINA, 0.55 * vrstic + 0.3))
+    os_.axis("off")
+    os_.set_xlim(-0.4, len(stolpci) - 0.6)
+    os_.set_ylim(-vrstic / 2, vrstic / 2)
+    for g, vhodi in v["netlista"]:
+        for x in vhodi:                                    # puščica od vhoda x do gena g
+            os_.annotate("", xy=xy[g], xytext=xy[x], zorder=1,
+                         arrowprops=dict(arrowstyle="-[,widthB=0.4,lengthB=0", color=TEKST2,
+                                         lw=0.8, shrinkA=9, shrinkB=9))
+    for ime, (x, y) in xy.items():
+        barva = ORANZNA if ime == v["izhod"] else RAMPA[0] if ime in v["vhodi"] else "white"
+        os_.text(x, y, ime, ha="center", va="center", zorder=3,
+                 bbox=dict(boxstyle="round,pad=0.3", fc=barva, ec=TEKST2, lw=0.8))
+    return fig
+
+
 def vrat_po_pravilih(drevo):
     """Število vrat po preslikovalnih pravilih (razdelek 2.4 v načrtu): NOT = 1, OR = 2, AND = 3 gene."""
     vrsta = drevo[0]
@@ -182,7 +213,7 @@ def vrat_po_pravilih(drevo):
 
 
 def prenos(x, n):
-    """Ustaljeno stanje izhoda enega vrata NOT pri konstantnem vhodu x (razdelek 2.2 v načrtu)."""
+    """Ustaljeno stanje izhoda enega vrata NOT pri konstantnem vhodu x"""
     return (ALPHA / (1 + (x / KD) ** n) + ALPHA0) / DELTA
 
 
@@ -457,15 +488,16 @@ def poskus_4():
 
     osb.plot([x_zv, x_zv], [0, x_zv], color=TEKST2, lw=1.0, ls=(0, (6, 4)), zorder=2)   # od osi do fiksne točke
     osb.plot([x_zv], [x_zv], "o", ms=5, color=TEKST2, mec="white", mew=1.0, zorder=5)    # skozi njo gredo vse krivulje
-    osb.text(x_zv + 0.8, 2.0, f"x* = {slo(round(x_zv, 1))} nM", color=TEKST2, ha="left", va="bottom")
+    osb.text(x_zv - 0.6, x_zv + 1.0, f"x* =\n{slo(round(x_zv, 1))} nM", color=TEKST2, ha="right", va="bottom")
+    osb.plot(X_OBNOVA, X_OBNOVA, color=TEKST2, lw=1.0, zorder=1, label="a")     # brez vrat (k = 0): izhod = vhod
     for barva, k in zip(RAMPA[-len(K_OBNOVA):], K_OBNOVA):
-        osb.plot(X_OBNOVA, odziv[k], color=barva, lw=1.5, label=f"k = {k}")
+        osb.plot(X_OBNOVA, odziv[k], color=barva, lw=1.5, label="!" * k + "a")     # g_k v verigi = izraz s k negacijami
     osb.set_xlim(0, 40)
     osb.set_ylim(0, 55)
     osb.set_xlabel("vhod a [nM]")
     osb.set_ylabel("izhod po k stopnjah [nM]")
     osb.set_title(f"(b) izhod po k stopnjah, n = {slo(N)}", loc="left", fontsize=7.5)
-    osb.legend(loc="upper left")
+    osb.legend(loc="lower right")
     slo_osi(osa, osb)
     shrani_sliko(fig, "p4_obnova_signala")
 
@@ -474,11 +506,16 @@ def poskus_4():
               f"obnavlja: {f['obnavlja']:<2}  rezerva(k=10)/rezerva(k=9)={f['rezerva_k10_deljena_s_k9']:.3f}")
 
 
+def poskus_5():
+    """Zgradba vezja XOR kot graf genov (slika v Metodologiji)."""
+    shrani_sliko(narisi_vezje(TEST_VEZJE), "test")
+
+
 # ============================================================================
 # 3. ZAGON
 # ============================================================================
 
-POSKUSI = {1: poskus_1, 2: poskus_2, 3: poskus_3, 4: poskus_4}
+POSKUSI = {1: poskus_1, 2: poskus_2, 3: poskus_3, 4: poskus_4, 5: poskus_5}
 
 
 def zapisi_parametre():

@@ -247,14 +247,15 @@ if __name__ == "__main__":
     # Stikalo za izpise: DEBUG = vse, INFO = glavni koraki, WARNING = tiho.
     logging.basicConfig(level=logging.DEBUG, format="%(levelname)s [%(name)s] %(message)s")
 
-    # strg  = "a | b | c"
-    # log.info("Žetoni: %s", zetoni(strg))
-    # log.info("Drevo: %s", razcleni(zetoni(strg)))
-    # output, nor_gate_list = get_nor_gate_list(razcleni(zetoni(strg)))
-    # log.info("Izhod vezja: %s", output)
-    # log.info("Seznam vrat: %s", nor_gate_list)
-    # koda, vhodneSpr = to_antimony(nor_gate_list, ime="vezje")
-    # log.info("Antimony model:\n%s", koda)
-    # log.info("Antimony vhodne spremenljivke:%s", vhodneSpr)
+    strg  = "a | b | c | d"
+    log.info("Žetoni: %s", zetoni(strg))
+    log.info("Drevo: %s", razcleni(zetoni(strg)))
+    output, nor_gate_list = get_nor_gate_list(razcleni(zetoni(strg)))
+    log.info("Izhod vezja: %s", output)
+    log.info("Seznam vrat: %s", nor_gate_list)
+    koda, vhodneSpr = to_antimony(nor_gate_list, ime="vezje")
+    log.info("Antimony model:\n%s", koda)
+    log.info("Antimony vhodne spremenljivke:%s", vhodneSpr)
 
-    print(izracunaj(razcleni(zetoni("a & !b | c")), {'a': 1, 'b': 0, 'c': 0}))
+
+    #print(izracunaj(razcleni(zetoni("a & !b | c")), {'a': 1, 'b': 0, 'c': 0}))
