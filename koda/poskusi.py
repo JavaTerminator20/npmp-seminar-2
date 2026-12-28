@@ -260,7 +260,6 @@ def poskus_1():
             po_pravilih = vrat_po_pravilih(v["drevo"])         # neodvisno preverjanje prevajalnika
             if po_pravilih != v["vrat"]:
                 print(f"   OPOZORILO: {izraz}: prevajalnik je ustvaril {v['vrat']} vrat, pravila dajo {po_pravilih}")
-            # TODO (neobvezno): ko v prevajalnik dodaš memoizacijo, sem dodaj stolpec vrat_z_memoizacijo
             povzetek.append({"vezje": ime, "izhod": oznaka, "izraz": izraz,
                              "vrat": v["vrat"], "globina": v["globina"], "vrat_po_pravilih": po_pravilih,
                              "vrstic": len(vrstice),
