@@ -1,10 +1,11 @@
-\graphicspath{{./},{img/}}
+\graphicspath{{./},{img/},{Skupina10/img/}}
 
-% Naslov (predlog): Prevajalnik iz logičnih izrazov
-% v modele gensko regulatornih omrežij.
-\title{}
-\author{}
-\institute{}
+\title{Prevajalnik iz logičnih izrazov v gensko
+regulatorna omrežja in pogoji
+za njegovo pravilnost}
+\author{Matej Mlakar}
+\institute{Matej Mlakar \at Fakulteta za računalništvo in informatiko,
+Univerza v Ljubljani, \email{mm06682@student.uni-lj.si}}
 \maketitle
 
 
@@ -13,11 +14,13 @@ Izdelali smo prevajalnik, ki logični izraz pretvori
 v vrata NOR in izpiše model v jeziku Antimony.
 Model simuliramo v okolju Tellurium
 in preverimo s pravilnostno tabelo.
+Zanima nas, kdaj je tak prevod pravilen.
 Pri izbranih parametrih je vseh 30 izhodov
 šestih testnih vezij pravilnih.
 Vezje XOR potrebuje 10 genov,
 šumna rezerva pa je 49,60~nM.
-Vezja delujejo le pri dovolj strmem preklopu vrat.
+Izhod XOR se ustali najpozneje v 4,2~h.
+Prevod je pravilen le pri dovolj strmem preklopu vrat.
 Pri Hillovem koeficientu $n = 1$ sta pri XOR
 pravilni le 2 od 4 vrstic,
 pri $n = 2$ pa vse.
@@ -29,11 +32,13 @@ Izdelali smo prevajalnik, ki logični izraz pretvori
 v vrata NOR in izpiše model v jeziku Antimony.
 Model simuliramo v okolju Tellurium
 in preverimo s pravilnostno tabelo.
+Zanima nas, kdaj je tak prevod pravilen.
 Pri izbranih parametrih je vseh 30 izhodov
 šestih testnih vezij pravilnih.
 Vezje XOR potrebuje 10 genov,
 šumna rezerva pa je 49,60~nM.
-Vezja delujejo le pri dovolj strmem preklopu vrat.
+Izhod XOR se ustali najpozneje v 4,2~h.
+Prevod je pravilen le pri dovolj strmem preklopu vrat.
 Pri Hillovem koeficientu $n = 1$ sta pri XOR
 pravilni le 2 od 4 vrstic,
 pri $n = 2$ pa vse.
@@ -46,38 +51,42 @@ Celice lahko programiramo z umetnimi genskimi vezji.
 Taka vezja zaznavajo signale, odločajo in sprožijo
 odziv~\cite{nielsen2016genetic}.
 Vezje je omrežje genov,
-ki se med seboj vklapljajo in utišajo.
-Računa podobno kot elektronsko
-vezje~\cite{nielsen2016genetic,alon:2007}.
+ki se med seboj vklapljajo in utišajo,
+ter deluje podobno kot elektronsko
+vezje~\cite{nielsen2016genetic}.
 Ročna gradnja že preprostih vezij je počasna in
-nezanesljiva~\cite{nielsen2016genetic}.
+nezanesljiva.
 V elektroniki ta problem rešujemo z avtomatizacijo načrtovanja
 \eng{electronic design automation}.
 Inženir opiše vezje v jeziku za opis strojne opreme,
 orodje pa iz opisa samodejno sestavi vezje~\cite{nielsen2016genetic}.
 Enak pristop želimo za genska vezja.
 
-Zgled takega orodja je Cello~\cite{nielsen2016genetic}.
+Zgled takega orodja je Cello.
 Uporabnik opiše želeno funkcijo v jeziku Verilog.
 Cello iz opisa samodejno zgradi zaporedje DNK.
 Vezje sestavi iz vrat NOT in NOR,
 ki temeljijo na represorjih.
 Z njim so zasnovali vezja za bakterijo \emph{Escherichia coli}
-in jih eksperimentalno preverili.
+in jih eksperimentalno preverili~\cite{nielsen2016genetic}.
 Mi se omejimo na jedro takega orodja.
 Logični izraz prevedemo v model in ga preverimo s simulacijo.
 Vsa vrata imajo isti nabor parametrov.
 
-V poglavju predstavimo prevajalnik iz logičnih izrazov
+V seminarju predstavimo prevajalnik iz logičnih izrazov
 v modele gensko regulatornih omrežij.
 Prevajalnik izraz razčleni in pretvori v vrata NOR.
-Nato izpiše model v jeziku Antimony~\cite{smith2009antimony}.
+Nato izpiše model v jeziku Antimony~\cite{g10:smith2009antimony}.
 Model simuliramo v okolju Tellurium~\cite{choi2018tellurium}
 in preverimo s pravilnostno tabelo.
-Zanimata nas dve vprašanji.
-Kako strm mora biti preklop vrat, da vezje deluje?
+Prevod je pravilen le glede na izbrane parametre vrat.
+Zato preverimo tudi, pri katerih parametrih velja.
+Zanimajo nas štiri vprašanja.
+Ali prevajalnik za izraz zgradi vezje s pravo funkcijo?
+Kako strm mora biti preklop vrat, da je prevod pravilen?
 Kako globina vezja vpliva
 na ločitev med logično 0 in 1?
+Kako hitro se po zagonu ustali izhod vezja XOR?
 
 
 \section{Teoretično ozadje}
@@ -90,8 +99,8 @@ Gen z enim represorjem zato lahko simulira logična vrata NOT.
 Gen si lahko v elektrotehnični analogiji predstavljamo kot logična
 vrata, protein pa kot žico do naslednjih vrat.
 Vlogo napetosti ima koncentracija proteina.
-Visoka koncentracija pomeni logično 1, nizka pa logično
-0.~\cite{nielsen2016genetic,alon:2007}.
+Visoka koncentracija pomeni logično 1, nizka pa logično 0
+(navodila, dodatek A).
 
 Gen lahko utišata tudi dva ali več represorjev.
 Tak gen je aktiven le, kadar ni nobenega od njih.
@@ -118,7 +127,7 @@ $n$ Hillov koeficient, ki določa strmino preklopa,
 $\delta$ pa hitrost razgradnje proteina.
 
 Pri $k = 1$ je prvi člen običajna
-Hillova funkcija za represijo~\cite{alon:2007}.
+Hillova funkcija za represijo (navodila, dodatek A).
 Vsoto za več represorjev smo uvedli sami,
 navodila podajo le en represor.
 V vsoti je dovolj en velik $R_i$ in tvorba pade.
@@ -191,9 +200,10 @@ Vrednosti so v razdelku~\ref{g10:subsec:rez-obnova}.
 
 \subsection{Orodja: Antimony in Tellurium}
 \label{g10:subsec:orodja}
-Antimony je besedilni jezik za zapis modelov na ravni reakcij,
-iz katerih orodje samo sestavi diferencialne
-enačbe~\cite{smith2009antimony}.
+Antimony je besedilni jezik za zapis modelov na ravni
+reakcij~\cite{g10:smith2009antimony}.
+Diferencialne enačbe iz reakcij sestavi simulator
+(navodila, dodatek B.1).
 Tellurium je okolje v Pythonu, ki vključuje Antimony
 in simulator libRoadRunner~\cite{choi2018tellurium}.
 Z njim model naložimo, nastavimo parametre in začetne vrednosti ter
@@ -233,7 +243,7 @@ konjunkcijo in disjunkcijo.
 \subsection{Pretvorba v NOR in zapis modela}
 \label{g10:subsec:pretvorba}
 Pretvorba je ena rekurzivna funkcija s tremi pravili iz
-razdelka~\ref{g10:subsec:nor-polnost}.
+tabele~\ref{g10:tab:nor}.
 Negacija zahteva en gen, disjunkcija dva in konjunkcija tri.
 Spremenljivka ne ustvari gena, funkcija vrne le njeno ime. Vsaka nova
 vrata dobijo ime \verb+g1+, \verb+g2+ in tako naprej, po vrstnem
@@ -262,6 +272,7 @@ tvorbo in puščanje iz enačbe~(\ref{g10:eq:nor}). Razgradnja je
 reakcija brez produktov s hitrostjo $\delta P$. Orodje iz reakcij samo
 sestavi diferencialno enačbo gena. Zgled sta reakciji gena \verb+g4+
 iz modela XOR:
+
 {\fontsize{7.8}{9.5}\selectfont
 \begin{verbatim}
 tvorba_g4:     -> g4 ; alpha/(1 + (g1/Kd)^n + (g3/Kd)^n) + alpha0 ;
@@ -287,9 +298,7 @@ približno sredina med nivojema 0 in $\alpha/\delta$ = 50 nM.
 
 \begin{table}[t]
 \caption{Parametri modela in simulacije.
-Razponi so iz navodil seminarja (dodatek C).
-Hillov koeficient $n$ spreminjamo
-v poskusih 3 in 4 od 1 do 5.}
+Razponi so iz navodil seminarja (dodatek C).}
 \label{g10:tab:parametri}
 \begin{tabular}{p{1.4cm}p{4.4cm}p{1.3cm}p{1.2cm}p{1.9cm}}
 \hline\noalign{\smallskip}
@@ -307,9 +316,10 @@ $T_\mathrm{sim}$ & čas simulacije & 20 & h & \\
 \end{tabular}
 \end{table}
 
-Simulacijo izvedemo v okolju Tellurium~\cite{choi2018tellurium}, ki
+Simulacijo izvedemo v okolju Tellurium, ki
 kot privzeti simulator uporablja libRoadRunner. Ta enačbe privzeto
-rešuje z reševalnikom CVODE. Model naložimo enkrat na vezje. Pred
+rešuje z reševalnikom CVODE (navodila, dodatek B.3). Model naložimo
+enkrat na vezje. Pred
 vsako simulacijo pokličemo \verb+resetToOrigin()+, sicer
 \verb+simulate+ nadaljuje iz zadnjega stanja (navodila, dodatek B.4). 
 Vhode nastavimo z
@@ -339,8 +349,8 @@ prag res zadene, pa je drug problem.
 Poskus 1 preveri pravilnost in ceno prevoda, to sta število
 genov in globina vezja (število vrat na najdaljši poti od
 vhoda do izhoda). Poskus 2 simulira časovni potek vezja XOR. Poskus
-3 spreminja Hillov koeficient $n$ od 1 do 5 in
-primerja prenosno krivuljo vrat NOT z enačbo. Poskus 4 meri
+3 spreminja Hillov koeficient $n$ od 1 do 5 in meri prenosno
+krivuljo vrat NOT ter šumno rezervo vezja XOR. Poskus 4 meri
 šumno rezervo v verigi vrat NOT globine od 1 do
 10 in računa naklon v fiksni točki.
 
@@ -371,13 +381,11 @@ MAJ3 & 13 & 6 & 8/8 & 49,60 \\
 \end{table}
 
 Vseh 30 izhodov šestih vezij je pravilnih
-(tabela~\ref{g10:tab:povzetek}). Pri XOR je izhod za 1 enak 50,09~nM,
-izhod za 0 pa 0,49~nM. Šumna rezerva je pri vseh vezjih med 49,60 in
-49,95~nM. Z globino se komaj zmanjša (razlago pojasni
-razdelek~\ref{g10:subsec:rez-obnova}). Prevod stane od 1 gena (NOT) do
-13 genov (MAJ3). XOR potrebuje 10 genov, globina je 5. Število genov
-se v vseh vrsticah ujema s pravili iz
-razdelka~\ref{g10:subsec:nor-polnost}.
+(tabela~\ref{g10:tab:povzetek}). Šumna rezerva je pri vseh vezjih med
+49,60 in 49,95~nM in se z globino komaj zmanjša. 
+Število genov se pri vseh
+vezjih ujema s pravili iz tabele~\ref{g10:tab:nor}
+(od 1 gena pri NOT do 13 pri MAJ3).
 
 \subsection{Časovni potek}
 \label{g10:subsec:rez-cas}
@@ -394,7 +402,8 @@ Oranžna krivulja je izhod, črtkana črta je prag 25~nM.
 
 Čas ustalitve je zadnji trenutek, ko se izhod
 od končne vrednosti razlikuje za več kot 5~\%
-največje ravni $\alpha/\delta$.
+največje ravni $\alpha/\delta$ (to je koncentracija, 
+pri kateri se tvorba proteina izenači z razgradnjo).
 Pri vseh kombinacijah vhodov je med 2,9 in 4,2~h
 (slika~\ref{g10:fig:potek}).
 
@@ -444,10 +453,12 @@ pravilnih 2 od 4, 6 od 8 oziroma 7 od
 vezij pravilne. Globlja vezja torej potrebujejo večji $n$. Razlog
 pojasni razdelek~\ref{g10:subsec:rez-obnova}.
 
-Simulirana prenosna krivulja vrat NOT se od
-enačbe~(\ref{g10:eq:ustaljeno}) razlikuje za največ
-$8{,}6 \cdot 10^{-5}$~nM (505 točk, slika~\ref{g10:fig:vpliv-n}a).
-Generiran model torej res vsebuje to enačbo.
+Slika~\ref{g10:fig:vpliv-n}a prikazuje prenosno krivuljo vrat NOT.
+Na osi $x$ je konstanten vhod $a$, na osi $y$ pa izhod po 20~h,
+ko se vrata ustalijo. Pri $n = 1$ izhod pada počasi, pri večjem
+$n$ pa je krivulja skoraj stopničasta. Presečišče črtkane
+premice $y = x$ s krivuljo je fiksna točka $x^*$
+iz razdelka~\ref{g10:subsec:rezerva}.
 
 \subsection{Obnova signala v verigi vrat}
 \label{g10:subsec:rez-obnova}
@@ -475,11 +486,14 @@ $x^*$ (razdelek~\ref{g10:subsec:rezerva}). Njegova absolutna vrednost
 je 0,639 pri $n = 1$, 1,39 pri $n = 2$ in 2,16
 pri $n = 3$. Pri $n = 1$ je razmerje
 rezerv pri globinah 10 in 9 enako 0,638, kar se
-od naklona razlikuje za $1{,}0 \cdot 10^{-3}$. Pri
+ujema z naklonom 0,639. Pri
 $n \ge 2$ je naklon med 1,39 in 3,73, razmerje
 rezerv pa je 1,000.
 
-Zakaj naklon odloča, kaže slika~\ref{g10:fig:obnova}b.
+Pri vhodih 0 in 100~nM signal ni oslabljen,
+zato obnove ne vidimo. Zato dodamo še oslabljen vhod.
+Kako vezje obnavlja signal, kadar je naklon nad 1,
+kaže slika~\ref{g10:fig:obnova}b.
 Vsaka krivulja je izhod po $k$ stopnjah
 v odvisnosti od vhoda $a$.
 Fiksna točka $x^* = 13{,}8$~nM je vhod,
@@ -509,8 +523,6 @@ Pravilnost pa velja le pri dovolj strmem preklopu vrat.
 Pri $n = 1$ sta pri vezju XOR pravilni
 le 2 od 4 vrstic. Pri $n \ge 2$ so
 pravilne vse vrstice vseh vezij.
-Vrednost $n = 2$ je znotraj razpona 1--5
-iz navodil seminarja (dodatek C).
 Pogoj $n \ge 2$ in naklone smo preverili le za
 parametre iz tabele~\ref{g10:tab:parametri}.
 Obnova signala ni lastnost vrat NOR same po sebi.
@@ -523,67 +535,38 @@ in se rezerva ustali pri 45,6~nM.
 Zato globina vezja ne škodi,
 če je preklop dovolj strm.
 
-Najbližje sorodno delo je Cello~\cite{nielsen2016genetic}.
-Tudi Cello gradi kombinacijsko logiko iz vrat NOT in NOR.
-Vhod v Cello je koda Verilog,
-pri nas pa logični izraz.
-Cello ima 12 represorjev z izmerjenimi odzivnimi krivuljami.
-Naša vrata so vsa enaka in imajo en nabor parametrov.
-Zato mora Cello vratom še dodeliti represorje,
-kar je NP-poln problem. Pri nas dodelitve ni.
-Cello vezje ocenjuje z razmerjem najnižjega
-vklopljenega in najvišjega izklopljenega stanja.
-Mi smo uporabili razliko.
-Pri Cellu so zgradili 60 vezij in jih izmerili.
-V vseh stanjih jih je pravilno delovalo 45.
-
 Rezultati veljajo za model, ne za živo celico.
 Model je deterministični in nima šuma,
 bremena celice ali presluha med proteini.
 Vpliva $\alpha_0$ in praga odločanja nismo preverjali.
-Prva generacija Cellovih vrat ni bila izolirana
-od genetskega okolja. Pravilnih je bilo le 13
-od 32 izhodnih stanj~\cite{nielsen2016genetic}.
-Z izolacijo in dodatnimi pravili jih je bilo vseh 32.
-Naš model vrata obravnava kot popolnoma izolirana.
-Simulirali smo le zagon, pri katerem imajo
+Pri prvi generaciji Cellovih vrat, ki niso bila izolirana
+od genetskega okolja, je bilo pravilnih le 13
+od 32 izhodnih stanj.
+Z izolacijo in dodatnimi pravili jih je bilo
+vseh 32~\cite{nielsen2016genetic}.
+Naš model vrata obravnava kot popolnoma izolirana,
+simulirali pa smo le zagon, pri katerem imajo
 proteini vseh genov koncentracijo 0.
-Preklopa vhodov med delovanjem nismo preizkusili.
-V Cellu so pri enem vezju ob taki spremembi
-opazili kratko napačno stanje~\cite{nielsen2016genetic}.
-Pričakovana vrednost izhaja iz istega drevesa kot model.
-Poskus 1 zato ne bi opazil napake razčlenjevalnika.
-Tega preverjajo ločeni testi.
 
 Prevajalnik je preprost, a ne daje najmanjših vezij.
 AND stane 3 gene, XOR 10 in MAJ3 13.
 Pri XOR se vrati NOT~$a$ in NOT~$b$
 pojavita dvakrat (razdelek~\ref{g10:subsec:pretvorba}).
-Cello logiko pred preslikavo minimizira.
-V Cellu je verjetnost napake večja
+Cello logiko pred preslikavo minimizira,
+verjetnost napake pa je v njem večja
 pri vezjih z več vrati~\cite{nielsen2016genetic}.
-V našem modelu ta cena ni vidna,
-v celici pa je.
-Optimizacija je zunaj obsega te naloge.
+V našem modelu globina škodi le pri $n = 1$.
+Pri $n \ge 2$ se rezerva z globino ne zmanjša.
+Optimizacija vezja je zunaj obsega te naloge.
 
 \subsection{Kaj ni delovalo}
 \label{g10:subsec:kaj-ni-delovalo}
-Dve zamisli nista delovali, kot smo pričakovali.
-\begin{itemize}
-\item \emph{Veriga vrat NOT pri čistih vhodih.}
-Sprva smo hoteli pokazati, da rezerva
-z globino ne pada. Pri vhodih 0 in 100~nM
-vhod ni oslabljen. Zato ne vidimo,
-ali vrata slab signal res popravijo.
-Dodali smo primerjavo z $n = 1$
-in verigo z oslabljenim vhodom (slika~\ref{g10:fig:obnova}).
-\item \emph{Fiksni prag pri $n = 1$.}
-Prag 25~nM je nad najnižjim izhodom
+Ena zamisel ni delovala, kot smo pričakovali.
+Fiksni prag 25~nM je pri $n = 1$ nad najnižjim izhodom
 za 1 (21,33~nM). Rezerva je kljub temu
 pozitivna (2,30~nM), pravilni pa sta le 2 od 4 vrstic.
 Praga nismo prilagajali, ampak smo poročali
-obe meri uspešnosti (razdelek~\ref{g10:subsec:preverjanje}).
-\end{itemize}
+obe meri uspešnosti.
 
 
 \section{Zaključek}
@@ -597,10 +580,10 @@ Pri $n = 1$ sta pri XOR pravilni
 le 2 od 4 vrstic, pri $n = 2$ pa vse.
 Obnova signala v verigi vrat zahteva naklon nad 1.
 Ta je 0,639 pri $n = 1$ in 1,39 pri $n = 2$.
+Izhod XOR se po zagonu ustali najpozneje v 4,2~h.
 
-Število genov bi zmanjšali z združevanjem enakih vrat.
-Zanimivi bi bili še represorji z lastnimi parametri
-in stohastična simulacija.
-Vse rezultate ponovimo z ukazom \verb+uv run poskusi.py+
-v mapi \verb+koda+.
+Zanimiva bi bila implementacija optimizacije števila
+vrat in preverjanje, kako vpliva na pravilnost vezij.
+Posebej bi nas zanimala daljša vezja,
+kjer se število vrat in globina hitro večata.
 

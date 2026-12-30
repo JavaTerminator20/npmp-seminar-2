@@ -64,7 +64,6 @@ VEZJA = {
     "tri_vhodi": [("y", "a | (b & !c)")],
 }
 XOR = VEZJA["XOR"][0][1]
-TEST_VEZJE = "a | b | c | d"
 VHODNI_STOLPCI = ["a", "b", "c"]           # stolpci vhodov v CSV (neuporabljen vhod ostane prazen)
 
 # --- nastavitve posameznih poskusov
@@ -412,18 +411,17 @@ def poskus_3():
         osb.plot([x["n"] for x in xor_t], [x[stolpec] for x in xor_t], "o", ms=5,
                  color=barva, mec="white", mew=1.0, zorder=4)
     referenca(osb, PRAG)
-    osb.text(5.05, PRAG * 1.1, f"prag {slo(PRAG)} nM", color=TEKST2, ha="right", va="bottom")
-    osb.set_yscale("log")
+    osb.text(5.05, PRAG + 1.2, f"prag {slo(PRAG)} nM", color=TEKST2, ha="right", va="bottom")
     osb.set_xlim(0.9, 5.1)
-    osb.set_ylim(0.07, 110)
-    osb.set_yticks([0.1, 1, 10, 100])
+    osb.set_ylim(0, 56)                            # linearna os: višina pasu je šumna rezerva v nM
+    osb.set_yticks([0, 10, 20, 30, 40, 50])
     osb.set_xlabel("Hillov koeficient n")
     osb.set_ylabel("izhod vezja XOR [nM]")
     osb.set_title("(b) vezje XOR", loc="left", fontsize=7.5)
-    osb.text(3.0, 9.0, "šumna rezerva", color=TEKST, ha="center", va="center")
+    osb.text(3.0, 37.5, "šumna rezerva", color=TEKST, ha="center", va="center")
     osb.legend(handles=[Line2D([0], [0], color=MODRA, lw=1.5, label="najnižji izhod za 1"),
                         Line2D([0], [0], color=ORANZNA, lw=1.5, label="najvišji izhod za 0")],
-               loc="center right")
+               loc="lower right", bbox_to_anchor=(1.0, 0.12))
     slo_osi(osa, osb)
     shrani_sliko(fig, "p3_vpliv_n")
 
@@ -507,7 +505,7 @@ def poskus_4():
 
 def poskus_5():
     """Zgradba vezja XOR kot graf genov (slika v Metodologiji)."""
-    shrani_sliko(narisi_vezje(TEST_VEZJE), "test")
+    shrani_sliko(narisi_vezje(XOR), "p5_graf_vezja_xor")
 
 
 # ============================================================================
